@@ -12,6 +12,18 @@ def normalize_digits(text: str) -> str:
     return text.translate(BANGLA_DIGITS)
 
 
+def explicit_variant(message: str) -> tuple[str | None, str | None]:
+    """Read an explicitly written size and adjacent color from a chat message."""
+    source = normalize_digits(message)
+    size_match = re.search(r"(?i)\bsize\s*[:=-]?\s*([A-Za-z0-9]{1,8})\b", source)
+    color_match = re.search(r"(?i)\bcolou?r\s*[:=-]\s*([A-Za-z][A-Za-z ]{1,30})", source)
+    if not color_match and size_match:
+        color_match = re.match(r"\s*,\s*([A-Za-z][A-Za-z ]{1,30})(?=[.,;]|$)", source[size_match.end():])
+    size = message[size_match.start(1):size_match.end(1)] if size_match else None
+    color = color_match.group(1).strip() if color_match else None
+    return size, color
+
+
 def normalize_phone(phone: str | None) -> tuple[str | None, list[str]]:
     """Return a validated phone and warnings; only specified cleanup is allowed."""
     if phone is None:

@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.config import Settings, load_settings
-from app.normalize import normalize_digits, normalize_phone
+from app.normalize import explicit_variant, normalize_digits, normalize_phone
 from app.schemas import Order
 
 
@@ -72,6 +72,9 @@ def validate_extraction(raw_json: str, message: str) -> Order:
             warnings.append(f"Unsupported {field}: value not present in message.")
 
     values["phone"], phone_warnings = normalize_phone(values["phone"])
+    explicit_size, explicit_color = explicit_variant(message)
+    values["size"] = values["size"] or explicit_size
+    values["color"] = values["color"] or explicit_color
     return Order.model_validate({**values, "warnings": warnings + phone_warnings})
 
 

@@ -7,6 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.config import Settings
+from app.baseline import extract_baseline
 from app.extractor import ExtractionError, call_llm, extract_order, main, validate_extraction
 
 
@@ -44,8 +45,20 @@ def test_extracts_explicit_size_and_color_without_inventing_values() -> None:
         "Premium Cotton Panjabi", "L", "Navy Blue", 1, "Maruf Hasan",
     )
     unsupported = validate_extraction(response(size="XL", color="Red"), message)
-    assert unsupported.size is None and unsupported.color is None
+    assert (unsupported.size, unsupported.color) == ("L", "Navy Blue")
     assert len(unsupported.warnings) == 2
+
+
+def test_fills_size_and_color_when_model_omits_them() -> None:
+    message = "I want to order 1 Premium Cotton Panjabi, size L, Navy Blue. Name: Maruf Hasan."
+    order = validate_extraction(response(product="Premium Cotton Panjabi", quantity=1), message)
+    assert (order.size, order.color) == ("L", "Navy Blue")
+
+
+def test_production_fallback_fills_size_and_color() -> None:
+    order = extract_baseline("I want to order 1 Premium Cotton Panjabi, size L, Navy Blue. Name: Maruf Hasan.")
+    assert order.is_order
+    assert (order.size, order.color, order.quantity) == ("L", "Navy Blue", 1)
 
 
 def test_invalid_source_phone_is_flagged() -> None:

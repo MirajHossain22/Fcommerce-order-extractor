@@ -48,7 +48,7 @@ def test_non_orders(message: str) -> None:
         "address": None,
         "product": None,
             "size": None,
-            "color": None,
+        "color": None,
         "quantity": None,
         "notes": None,
         "warnings": [],

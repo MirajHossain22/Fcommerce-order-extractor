@@ -2,7 +2,7 @@
 
 import re
 
-from app.normalize import normalize_digits, normalize_phone
+from app.normalize import explicit_variant, normalize_digits, normalize_phone
 from app.schemas import Order
 
 
@@ -100,6 +100,7 @@ def extract_baseline(message: str) -> Order:
     product = product_from_message(message)
     quantity = quantity_from_message(message)
     notes = labeled_value(message, "notes")
+    size, color = explicit_variant(message)
     is_order = bool(has_intent and not (is_question and not (phone or address)))
     if not is_order:
         return Order(is_order=False)
@@ -109,6 +110,8 @@ def extract_baseline(message: str) -> Order:
         phone=phone,
         address=address,
         product=product,
+        size=size,
+        color=color,
         quantity=quantity,
         notes=notes,
         warnings=phone_warnings,
