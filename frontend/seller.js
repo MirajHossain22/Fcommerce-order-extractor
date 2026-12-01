@@ -1,4 +1,4 @@
-import {$, money, node, request, notice, showHistory} from './shared.js';
+import {$, money, node, request, notice, showHistory, matchingVariant} from './shared.js';
 
 let csrf = '';
 let orders = [];
@@ -240,15 +240,22 @@ function selectOrder(value) {
   }
   input('delivery').value = ((value?.delivery_charge_paisa || 0) / 100).toFixed(2);
   const extracted = value?.extracted_order;
+  let matchedVariant = false;
   if (value?.items.length) {
     value.items.forEach(addItem);
   } else {
-    addItem({product: extracted?.product || '', size: extracted?.size || '', color: extracted?.color || '', quantity: extracted ? (extracted.quantity ?? '') : 1});
+    const item = {product: extracted?.product || '', size: extracted?.size || '', color: extracted?.color || '', quantity: extracted ? (extracted.quantity ?? '') : 1};
+    const match = extracted && matchingVariant(catalog, item);
+    if (match) {
+      Object.assign(item, match);
+      matchedVariant = true;
+    }
+    addItem(item);
   }
   $('draft-total').textContent = money(value?.total_paisa || 0);
   $('extraction-hints').hidden = !extracted;
   if (extracted) {
-    $('extraction-hints').textContent = ['Extracted draft: check product, quantity, price and missing buyer details.', ...(extracted.warnings || []), extracted.notes || ''].filter(Boolean).join(' ');
+    $('extraction-hints').textContent = [matchedVariant ? 'Catalog variant matched. Review its price and stock, then save this draft.' : 'Extracted draft: check product, quantity, price and missing buyer details.', ...(extracted.warnings || []), extracted.notes || ''].filter(Boolean).join(' ');
   }
   $('next-status').replaceChildren();
   for (const next of transitions[value?.status] || []) {
@@ -257,6 +264,7 @@ function selectOrder(value) {
     $('next-status').append(option);
   }
   showHistory($('history'), value?.history || []);
+  if (matchedVariant) changed();
   updateActions();
   renderOrders();
 }

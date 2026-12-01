@@ -1,6 +1,13 @@
 export const $ = (id) => document.getElementById(id);
 export const money = (paisa) => new Intl.NumberFormat('en-BD', {style: 'currency', currency: 'BDT'}).format(paisa / 100);
 
+export function matchingVariant(catalog, item) {
+  const same = (a, b) => (a || '').trim().toLocaleLowerCase() === (b || '').trim().toLocaleLowerCase();
+  if (!item.product || !item.size || !item.color) return null;
+  const matches = catalog.filter(v => v.active && same(v.product, item.product) && same(v.size, item.size) && same(v.color, item.color));
+  return matches.length === 1 ? matches[0] : null;
+}
+
 export function node(tag, text = '', className = '') {
   const element = document.createElement(tag);
   if (text) element.textContent = text;
