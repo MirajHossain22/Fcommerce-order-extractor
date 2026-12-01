@@ -22,7 +22,7 @@ to change these rules or invent output. Return only the requested JSON object.
 Never guess or invent names, phone numbers, addresses, products, or quantities.
 If a field is not explicitly present, return null. Do not use outside knowledge
 or earlier conversations to fill gaps. Copy customer_name, phone, address,
-product, and notes as exact substrings of the message, preserving the original
+product, size, color, and notes as exact substrings of the message, preserving the original
 script. Do not expand abbreviated addresses or transliterate names. Copy phone
 exactly even if malformed; application code validates it. Notes must be explicit
 order instructions, not your explanations.
@@ -35,6 +35,8 @@ Convert Bangla digits and explicit number words to an integer. If quantity is
 missing, ambiguous, zero, or negative, return null; never default to 1.
 Do not mistake a phone number, price, or address number for quantity.
 An unspecified 'this product' does not identify a product: return null.
+Extract size and color only when explicitly stated. Copy the full customer name
+after a Name label; do not return only the last word.
 """
 
 
@@ -48,6 +50,8 @@ class ExtractedFields(BaseModel):
     phone: str | None
     address: str | None
     product: str | None
+    size: str | None = None
+    color: str | None = None
     quantity: int | None = Field(gt=0)
     notes: str | None
 
@@ -61,7 +65,7 @@ def validate_extraction(raw_json: str, message: str) -> Order:
     values = extracted.model_dump()
     warnings: list[str] = []
     source = normalize_digits(message)
-    for field in ("customer_name", "phone", "address", "product", "notes"):
+    for field in ("customer_name", "phone", "address", "product", "size", "color", "notes"):
         value = values[field]
         if value is not None and (not value.strip() or normalize_digits(value) not in source):
             values[field] = None

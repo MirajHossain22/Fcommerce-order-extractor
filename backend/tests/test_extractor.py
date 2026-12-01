@@ -34,13 +34,27 @@ def test_preserves_source_and_normalizes_phone() -> None:
     assert order.warnings == []
 
 
+def test_extracts_explicit_size_and_color_without_inventing_values() -> None:
+    message = "I want to order 1 Premium Cotton Panjabi, size L, Navy Blue. Name: Maruf Hasan."
+    order = validate_extraction(
+        response(product="Premium Cotton Panjabi", size="L", color="Navy Blue", quantity=1,
+                 customer_name="Maruf Hasan"), message,
+    )
+    assert (order.product, order.size, order.color, order.quantity, order.customer_name) == (
+        "Premium Cotton Panjabi", "L", "Navy Blue", 1, "Maruf Hasan",
+    )
+    unsupported = validate_extraction(response(size="XL", color="Red"), message)
+    assert unsupported.size is None and unsupported.color is None
+    assert len(unsupported.warnings) == 2
+
+
 def test_invalid_source_phone_is_flagged() -> None:
     order = validate_extraction(response(phone="00000"), "order chai, phone 00000")
     assert order.phone is None
     assert "Invalid phone" in order.warnings[0]
 
 
-@pytest.mark.parametrize("field", ["customer_name", "phone", "address", "product", "notes"])
+@pytest.mark.parametrize("field", ["customer_name", "phone", "address", "product", "size", "color", "notes"])
 def test_invented_text_is_discarded(field: str) -> None:
     order = validate_extraction(response(**{field: "INVENTED_VALUE"}), "order chai")
     assert getattr(order, field) is None

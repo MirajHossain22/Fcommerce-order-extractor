@@ -243,7 +243,7 @@ function selectOrder(value) {
   if (value?.items.length) {
     value.items.forEach(addItem);
   } else {
-    addItem({product: extracted?.product || '', quantity: extracted ? (extracted.quantity ?? '') : 1});
+    addItem({product: extracted?.product || '', size: extracted?.size || '', color: extracted?.color || '', quantity: extracted ? (extracted.quantity ?? '') : 1});
   }
   $('draft-total').textContent = money(value?.total_paisa || 0);
   $('extraction-hints').hidden = !extracted;

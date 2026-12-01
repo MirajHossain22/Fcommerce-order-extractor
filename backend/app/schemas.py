@@ -38,6 +38,8 @@ class Order(BaseModel):
     phone: str | None = Field(default=None, pattern=r"^01[3-9][0-9]{8}$")
     address: str | None = Field(default=None, max_length=2000)
     product: str | None = Field(default=None, max_length=500)
+    size: str | None = Field(default=None, max_length=80)
+    color: str | None = Field(default=None, max_length=80)
     quantity: int | None = Field(default=None, gt=0)
     notes: str | None = Field(default=None, max_length=2000)
     warnings: list[WarningText] = Field(default_factory=list, max_length=50)

@@ -8,7 +8,7 @@ def test_missing_fields_remain_null_in_json() -> None:
     order = Order(is_order=True)
     assert order.model_dump() == {
         "is_order": True, "customer_name": None, "phone": None,
-        "address": None, "product": None, "quantity": None,
+        "address": None, "product": None, "size": None, "color": None, "quantity": None,
         "notes": None, "warnings": [],
     }
     assert '"quantity":null' in order.model_dump_json()
