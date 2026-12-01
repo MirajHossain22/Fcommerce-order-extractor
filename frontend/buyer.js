@@ -81,7 +81,7 @@ async function load() {
     showSummary(summary);
     if (tracking) {
       $('buyer-title').textContent = 'Your order, step by step.';
-      $('buyer-eyebrow').textContent = 'ORDER TRACKING · অর্ডারের বর্তমান অবস্থা';
+      if ($('buyer-eyebrow')) $('buyer-eyebrow').textContent = 'ORDER TRACKING · অর্ডারের বর্তমান অবস্থা';
       $('buyer-intro').textContent = 'Keep this private link to check your order’s delivery progress.';
       $('delivery-panel').hidden = true;
       $('tracking-panel').hidden = false;

@@ -662,12 +662,20 @@ $('revoke-link').addEventListener('click', () => run(async () => {
 
 $('update-status').addEventListener('click', () => {
   const status = $('next-status').value;
-  if (status === 'confirmed' && !confirm('Has the buyer agreed to these items, delivery details and total?')) return;
   run(async () => {
     const statusBtn = $('update-status');
     const originalText = statusBtn.textContent;
     statusBtn.innerHTML = '<span class="spinner"></span> Updating…';
     try {
+      const reference = selected.reference;
+      await refresh();
+      const latest = orders.find(order => order.reference === reference);
+      if (!latest) throw new Error('Order no longer available. Refresh the order list.');
+      if (latest.status !== selected.status) {
+        selectOrder(latest);
+        throw new Error(`This order is now ${latest.status}. Choose its next status and try again.`);
+      }
+      if (status === 'confirmed' && !confirm('Has the buyer agreed to these items, delivery details and total?')) return;
       const value = await api(`/seller/orders/${selected.reference}/status`, {method: 'POST', body: JSON.stringify({status})});
       selectOrder(value);
       await refresh();
